@@ -27,7 +27,7 @@ The current upstream README supports either:
 1. Loose game files in `app/src/embed/assets/`, with `main.lua` at that directory's root (preferred); or
 2. A `.love` archive named exactly `game.love` in that directory.
 
-Starlink will use loose source files for the first APK build so CI can package the exact tested Lua source without a binary transfer step.
+Starlink uses loose source files for the first APK build so CI can package the exact tested Lua source without a binary transfer step.
 
 ## Build variants and CI
 
@@ -35,11 +35,11 @@ Starlink will use loose source files for the first APK build so CI can package t
 - AAB: `./gradlew bundleEmbedNoRecordRelease`.
 - Upstream CI uses Java 17, initializes submodules, builds normal debug/release, and creates embed AAB variants.
 - Release APK output is unsigned; signing must be performed separately with a protected keystore. Never commit keystores or signing credentials.
-- The main manifest currently declares INTERNET, VIBRATE, BLUETOOTH and RECORD_AUDIO. The no-record flavor should be used for this game; inspect the merged manifest and final APK permissions before distribution.
+- The main manifest declares INTERNET, VIBRATE, BLUETOOTH and RECORD_AUDIO.
 
 ## Starlink application settings
 
-For the isolated prototype build branch, use:
+For the isolated prototype build branch:
 
 - Display name: `Starlink Touch Runner`.
 - Application ID: `org.starlink.touchrunner`.
@@ -47,6 +47,12 @@ For the isolated prototype build branch, use:
 - Version: `0.1.0`, code `1`.
 
 These are prototype identifiers and must be checked for uniqueness before any public release.
+
+## Permission hardening
+
+The `noRecord` product flavor now has an overlay manifest at `app/src/noRecord/AndroidManifest.xml` that removes `android.permission.RECORD_AUDIO` from the merged manifest. This is intentional: the Starlink prototype has no microphone feature and should not prompt for microphone access.
+
+The Release CI path includes a manifest assertion after `assembleEmbedNoRecordRelease`. It locates the merged manifest and fails the build if `RECORD_AUDIO` remains. This assertion has been committed but is **not yet executed** because the fork currently reports zero Actions runs. Other inherited permissions (including INTERNET, VIBRATE and BLUETOOTH) still require review against the final merged manifest and actual runtime needs.
 
 ## Validation gates
 
@@ -58,15 +64,17 @@ These are prototype identifiers and must be checked for uniqueness before any pu
 
 ## Starlink APK implementation branch
 
-This branch now embeds the tested demo directly:
+This branch embeds the tested demo directly:
 
-- app/src/embed/assets/main.lua
-- app/src/embed/assets/conf.lua
+- `app/src/embed/assets/main.lua`
+- `app/src/embed/assets/conf.lua`
+- Regression suite: `tests/starlink/test_game.lua`
 - Gradle properties set app name Starlink Touch Runner, ID org.starlink.touchrunner, portrait orientation, version 0.1.0, code 1.
-- CI Release job includes assembleEmbedNoRecordRelease and uploads the expected unsigned APK path as starlink-touch-runner-unsigned.apk.
-
-The current fork Actions API returned no workflow runs for this branch. The workflow file and build task are committed, but a successful APK build is not confirmed. If Actions remain absent, enable GitHub Actions for this fork and run the workflow.
+- CI Release job includes `assembleEmbedNoRecordRelease` and uploads the expected unsigned APK path as `starlink-touch-runner-unsigned.apk`.
+- The no-record flavor removes microphone permission and CI checks the merged manifest.
 
 ## Current status
 
-The Love2Droid source has passed Lua 5.1 syntax validation, headless gameplay regression tests (including background/focus timer suspension with manual resume required after focus returns) and .love archive packaging. The same current regression suite is mirrored under tests/starlink and wired to run before the Android Gradle build. The Android embedding source and CI build path are committed, but no Android APK has yet been built, signed or installed.
+The Love2Droid source has passed Lua 5.1 syntax validation, headless gameplay regression tests (including background/focus timer suspension with manual resume required after focus returns) and `.love` archive packaging. The same regression suite is mirrored under `tests/starlink` and wired to run before the Android Gradle build.
+
+The Android embedding source, microphone-permission overlay, and CI checks are committed, but no Android APK has yet been built, signed or installed. The fork Actions API returned zero workflow runs for the Starlink branch; enable Actions for the fork before treating the build as verified.
