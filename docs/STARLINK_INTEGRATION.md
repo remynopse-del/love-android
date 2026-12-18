@@ -56,6 +56,17 @@ These are prototype identifiers and must be checked for uniqueness before any pu
 4. Install and run on physical Android hardware; verify touch input, lifecycle pause/resume, save persistence and portrait layout.
 5. Keep release signing keys outside the repository and CI logs.
 
+## Starlink APK implementation branch
+
+This branch now embeds the tested demo directly:
+
+- app/src/embed/assets/main.lua
+- app/src/embed/assets/conf.lua
+- Gradle properties set app name Starlink Touch Runner, ID org.starlink.touchrunner, portrait orientation, version 0.1.0, code 1.
+- CI Release job includes assembleEmbedNoRecordRelease and uploads the expected unsigned APK path as starlink-touch-runner-unsigned.apk.
+
+The current fork Actions API returned no workflow runs for this branch. The workflow file and build task are committed, but a successful APK build is not confirmed. If Actions remain absent, enable GitHub Actions for this fork and run the workflow.
+
 ## Current status
 
-This branch contains integration notes only. The Love2Droid demo has passed Lua syntax checks, headless gameplay regression tests, and `.love` packaging in CI. No Android APK has yet been built or installed.
+The Love2Droid source has passed Lua 5.1 syntax validation, headless gameplay regression tests and .love archive packaging. The Android embedding source and CI build path are committed, but no Android APK has yet been built, signed or installed.
