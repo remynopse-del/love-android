@@ -35,6 +35,22 @@ jobs:
     - name: Build Release-specific Binaries
       if: ${{ matrix.build_type == 'Release' }}
       run: bash ./gradlew bundleNormalNoRecordRelease bundleEmbedRecordRelease bundleEmbedNoRecordRelease assembleEmbedNoRecordRelease
+    - name: Verify no-record merged manifest has no microphone permission
+      if: ${{ matrix.build_type == 'Release' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        manifest="$(find app/build/intermediates/merged_manifest -type f -path '*embedNoRecordRelease*' -name AndroidManifest.xml -print -quit)"
+        if [[ -z "$manifest" ]]; then
+          echo "Could not locate the merged manifest for embedNoRecordRelease"
+          find app/build/intermediates -maxdepth 5 -type f -name AndroidManifest.xml -print
+          exit 1
+        fi
+        if grep -q 'android.permission.RECORD_AUDIO' "$manifest"; then
+          echo "ERROR: no-record Starlink build still requests RECORD_AUDIO"
+          exit 1
+        fi
+        echo "Verified: no RECORD_AUDIO permission in $manifest"
     - name: Artifact (Normal debug APK)
       if: ${{ matrix.build_type == 'Debug' }}
       uses: actions/upload-artifact@v4
