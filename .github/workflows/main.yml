@@ -25,6 +25,11 @@ jobs:
         distribution: adopt-hotspot
         java-version: 17
         cache: gradle
+    - name: Install Lua 5.1 for Starlink regression tests
+      run: sudo apt-get install --yes lua5.1
+    - name: Test embedded Starlink game logic
+      working-directory: app/src/embed/assets
+      run: lua5.1 ../../../../tests/starlink/test_game.lua
     - name: Build Normal Flavor
       run: bash ./gradlew assembleNormalRecord${{ matrix.build_type }}
     - name: Build Release-specific Binaries
