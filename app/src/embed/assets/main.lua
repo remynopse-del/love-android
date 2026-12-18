@@ -2,7 +2,7 @@
 -- Controls: drag/tap to steer, WASD/arrows on desktop, P to pause.
 local W, H = 480, 800
 local player, gem, walls, score, elapsed
-local paused, gameOver, focusPaused = false, false, false
+local paused, gameOver = false, false
 local target = { x = W / 2, y = H * 0.72 }
 local best = 0
 local touchTargets = {}
@@ -51,7 +51,7 @@ local function reset()
         { x = 95, y = 610, w = 115, h = 22 }
     }
     score, elapsed = 0, 0
-    paused, gameOver, focusPaused = false, false, false
+    paused, gameOver = false, false
     target.x, target.y = player.x, player.y
     spawnGem()
 end
@@ -70,7 +70,7 @@ function love.load()
 end
 
 function love.update(dt)
-    if paused or focusPaused or gameOver then return end
+    if paused or gameOver then return end
     elapsed = elapsed + dt
 
     -- Keyboard fallback: keep a short moving target in the pressed direction.
@@ -113,9 +113,9 @@ function love.update(dt)
     if elapsed >= 75 then gameOver = true end
 end
 
--- Freeze gameplay while the app is unfocused (for example, when Android backgrounds it).
+-- Pause when focus is lost. Regaining focus does not auto-resume gameplay.
 function love.focus(focused)
-    focusPaused = not focused
+    if not focused then paused = true end
 end
 
 function love.keypressed(key)
