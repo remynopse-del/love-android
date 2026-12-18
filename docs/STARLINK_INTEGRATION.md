@@ -69,4 +69,4 @@ The current fork Actions API returned no workflow runs for this branch. The work
 
 ## Current status
 
-The Love2Droid source has passed Lua 5.1 syntax validation, headless gameplay regression tests and .love archive packaging. The Android embedding source and CI build path are committed, but no Android APK has yet been built, signed or installed.
+The Love2Droid source has passed Lua 5.1 syntax validation, headless gameplay regression tests (including background/focus timer suspension) and .love archive packaging. The same current regression suite is mirrored under tests/starlink and wired to run before the Android Gradle build. The Android embedding source and CI build path are committed, but no Android APK has yet been built, signed or installed.
