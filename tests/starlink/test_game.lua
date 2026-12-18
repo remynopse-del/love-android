@@ -78,7 +78,7 @@ printed = {}
 love.draw()
 assertContains(printed, "BEST  9", "Saved best score should load on startup")
 
--- Losing app focus freezes the timer until focus returns.
+-- Losing focus pauses the game; regaining focus requires a deliberate resume.
 love.load()
 love.focus(false)
 love.update(75)
@@ -86,13 +86,20 @@ love.focus(true)
 love.update(74)
 printed = {}
 love.draw()
+assertContains(printed, "PAUSED", "The game should remain paused after focus returns")
 assertNotContains(printed, "TIME UP", "Background time must not consume the round")
+love.touchpressed(4, 440, 30)
+love.update(74)
+printed = {}
+love.draw()
+assertNotContains(printed, "TIME UP", "The round should continue only after manual resume")
 love.update(1.1)
 printed = {}
 love.draw()
-assertContains(printed, "TIME UP", "Timer should continue after app regains focus")
+assertContains(printed, "TIME UP", "Timer should advance after manual resume")
 
 -- Hitting the second barrier must restore the previous safe player position.
+love.load()
 love.touchpressed(3, 330, 476)
 love.update(1)
 filledCircles = {}
@@ -102,4 +109,4 @@ assert(playerCircle, "Player circle should be drawn")
 assert(playerCircle.x == 240 and playerCircle.y == 576,
     "Collision should restore the last safe player position")
 
-print("Starlink regression checks passed: score persistence, pause timer, reload, app focus and collision.")
+print("Starlink regression checks passed: score persistence, pause timer, reload, app focus/manual resume and collision.")
